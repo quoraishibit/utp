@@ -9,7 +9,7 @@ class McqScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: Color.fromARGB(255,60,90,189),
       body: SafeArea(
         child: Obx(() {
           if (controller.mcqFinished.value) {
@@ -22,121 +22,144 @@ class McqScreen extends StatelessWidget {
 
           final mcq = controller.mcqList[controller.currentQuestionIndex.value];
 
-          return Column(
+          return Container(
+              margin: const EdgeInsets.all(16),
+
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all(
+                color: Colors.white, // border color
+                width: 2, // 2px border
+              ),
+              borderRadius: BorderRadius.circular(14), // 10px radius
+            ),
+
+              child:Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
             children: [
               Container(
-                padding: const EdgeInsets.all(16),
-                color: Colors.blue.shade900,
+
+
                 child: Text(mcq.question,
-                    style: const TextStyle(fontSize: 26, color: Colors.white),
+                    style: const TextStyle(fontSize: 26, color: Colors.black),
                     textAlign: TextAlign.center),
               ),
               Expanded(
                 child: GridView.builder(
+                  key: ValueKey(controller.currentQuestionIndex.value),
                   padding: const EdgeInsets.all(20),
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
-                    mainAxisSpacing: 20,
+                    mainAxisSpacing: 10,
                     crossAxisSpacing: 20,
-                    childAspectRatio: 2.5,
+                    childAspectRatio: 4, // adjust height (try 2.5 → 3.0 → 3.5 to see)
                   ),
                   itemCount: mcq.options.length,
                   itemBuilder: (context, index) {
-                    final isSelected = controller.selectedIndex.value == index;
-                    final isCorrect = mcq.correctAnswerIndex == index;
-                    final showAnswer = controller.isAnswerLocked.value;
+                    return Obx(() {
+                      final isSelected = controller.selectedIndex.value == index;
+                      final isCorrect = mcq.correctAnswerIndex == index;
+                      final showAnswer = controller.isAnswerLocked.value;
 
-                    Color bgColor = Colors.white;
-                    Color textColor = Colors.black; // default
+                      Color bgColor = Colors.white;
+                      Color textColor = Colors.black;
 
-                    if (showAnswer) {
-                      if (isCorrect) textColor = Colors.white;
-                      if (isSelected && !isCorrect) textColor = Colors.white;
-                    } else if (isSelected) {
-                      textColor = Colors.white;
-                    }
+                      if (showAnswer) {
+                        if (isCorrect) {
+                          bgColor = Colors.green;
+                          textColor = Colors.white;
+                        } else if (isSelected && !isCorrect) {
+                          bgColor = Colors.red;
+                          textColor = Colors.white;
+                        }
+                      } else if (isSelected) {
+                        bgColor = Colors.cyanAccent;
+                        textColor = Colors.white;
+                      }
 
-
-                    return GestureDetector(
-                      onTap: () {
-                        if (controller.isAnswerLocked.value) return;
-                        controller.selectOption(index);
-                        controller.isAnswerLocked.value = true;
-                      },
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: bgColor,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: Colors.cyanAccent, width: 2),
-                          boxShadow: [
-                            BoxShadow(
-                              color: bgColor.withOpacity(0.6),
-                              blurRadius: 6,
-                              spreadRadius: 2,
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            // Right-border container matching AnimatedContainer height
-                            Container(
-                              decoration: BoxDecoration(
-                                border: Border(
-                                  right: BorderSide(
-                                    color: Colors.white, // right side border color
-                                    width: 3, // border width
-                                  ),
-                                ),
+                      return GestureDetector(
+                        onTap: () {
+                          controller.selectOption(index);
+                        },
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 300),
+                          constraints: const BoxConstraints(
+                            minHeight: 30, // 🔥 force each option to have at least 60px height
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          decoration: BoxDecoration(
+                            color: bgColor,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: Colors.cyanAccent, width: 2),
+                            boxShadow: [
+                              BoxShadow(
+                                color: bgColor.withOpacity(0.6),
+                                blurRadius: 6,
+                                spreadRadius: 2,
                               ),
-                              child: SizedBox(
-                                height: double.infinity, // stretch vertically
-                                child: Container(
-                                  width: 24,
-                                  height: 24,
-                                  decoration: BoxDecoration(
-                                    border: Border.all(color: Colors.cyanAccent, width: 2),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: controller.selectedIndex.value == index
-                                      ? Center(
-                                    child: Container(
-                                      width: 12,
-                                      height: 12,
-                                      decoration: BoxDecoration(
-                                        color: Colors.cyanAccent,
-                                        shape: BoxShape.circle,
-                                      ),
+                            ],
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 30,
+                                height: 30,
+                                decoration: const BoxDecoration(
+                                  border: Border(
+                                    right: BorderSide(
+                                      color: Colors.white,
+                                      width: 3,
                                     ),
-                                  )
-                                      : null,
+                                  ),
+                                ),
+                                child: SizedBox(
+                                  height: double.infinity,
+                                  child: Container(
+                                    width: 10,
+                                    height: 10,
+                                    decoration: BoxDecoration(
+                                      border: Border.all(color: Colors.cyanAccent, width: 2),
+                                      borderRadius: BorderRadius.circular(0),
+                                    ),
+                                    child: isSelected
+                                        ? Center(
+                                      child: Container(
+                                        width: 10,
+                                        height: 10,
+                                        decoration: const BoxDecoration(
+                                          color: Colors.cyanAccent,
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                    )
+                                        : null,
+                                  ),
                                 ),
                               ),
-                            ),
-
-                            const SizedBox(width: 12),
-                            // Option text
-                            Expanded(
-                              child: Text(
-                                mcq.options[index],
-                                style: TextStyle(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.bold,
-                                  color: textColor,
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  mcq.options[index],
+                                  style: TextStyle(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.bold,
+                                    color: textColor,
+                                  ),
+                                  textAlign: TextAlign.left,
                                 ),
-                                textAlign: TextAlign.left,
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                    );
-
+                      );
+                    });
                   },
                 ),
               ),
+
             ],
+              ),
           );
         }),
       ),

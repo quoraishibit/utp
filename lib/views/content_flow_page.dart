@@ -15,7 +15,7 @@ class ContentFlowPage extends StatelessWidget {
     controller.fetchContent();
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: Colors.white,
       body: Obx(() {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator(color: Colors.white));

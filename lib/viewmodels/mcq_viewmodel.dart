@@ -57,7 +57,7 @@ class McqViewModel extends GetxController {
     final isCorrect = index == mcqList[currentQuestionIndex.value].correctAnswerIndex;
     ApiService.submitSurvey(userId, contentId, isCorrect);
 
-    Future.delayed(const Duration(seconds: 2), nextQuestion);
+    Future.delayed(const Duration(seconds: 5), nextQuestion);
   }
 
   void nextQuestion() {

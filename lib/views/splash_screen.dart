@@ -21,19 +21,28 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
       DeviceOrientation.landscapeLeft,
     ]);
 
-    _controller = AnimationController(vsync: this, duration: const Duration(seconds: 2));
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 5),
+    );
     _fadeAnimation = Tween<double>(begin: 0, end: 1).animate(_controller);
     _controller.forward();
 
     Future.delayed(const Duration(seconds: 3), () {
-      Get.off(() => ContentFlowPage());
+      if (mounted) Get.off(() => ContentFlowPage());
     });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose(); // Dispose the animation controller first
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: Colors.white,
       body: FadeTransition(
         opacity: _fadeAnimation,
         child: Center(
